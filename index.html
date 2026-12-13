@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#183b36">
+<meta name="description" content="دفتر بسيط لإدارة الميزانية والمصروفات الشهرية">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>دفتر مصاريفي</title>
+<style>
+:root{color-scheme:light;--green:#183b36;--mint:#dff3e8;--bg:#f4f7f5;--card:#fff;--ink:#182522;--muted:#6d7c76;--red:#b83c36;--line:#e4ebe7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:auto;padding:16px 14px 40px}.hero{background:var(--green);color:white;border-radius:22px;padding:22px 20px;margin:6px 0 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px}.brand span{font-size:25px}.sub{color:#c5d9d1;font-size:13px;margin-top:5px}.balance-label{color:#c5d9d1;font-size:13px;margin-top:24px}.balance{font-size:34px;font-weight:800;margin:2px 0 12px;direction:ltr;text-align:right}.bar{height:9px;background:#42635a;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:#8ad5ab;width:0}.bartext{display:flex;justify-content:space-between;color:#d6e8df;font-size:12px;margin-top:7px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px}.stat small{color:var(--muted);display:block}.stat strong{display:block;font-size:21px;margin-top:5px}.green{color:#16734a}.red{color:var(--red)}h2{font-size:18px;margin:2px 0 13px}label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #d9e2dd;border-radius:11px;background:white;color:var(--ink);font:inherit;min-height:44px}button{border:0;border-radius:11px;padding:12px 14px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--green);color:white;width:100%;margin-top:12px}.secondary{background:var(--mint);color:var(--green)}.danger{background:#fff0ef;color:var(--red)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row button{padding:8px 10px}.expense{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.expense:last-child{border:0}.expense small{display:block;color:var(--muted);font-size:12px;margin-top:3px}.amount{white-space:nowrap;font-weight:700;color:var(--red);direction:ltr}.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{flex:1}.hint{font-size:12px;color:var(--muted);line-height:1.7}.notice{background:#fff8e8;border:1px solid #f0dfb4;color:#75571b;padding:11px;border-radius:12px;font-size:12px;line-height:1.7;margin:10px 0}.empty{text-align:center;color:var(--muted);padding:20px}.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}
+@media(min-width:600px){main{padding-top:24px}.hero{padding:26px}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+ <div class="brand"><span>◈</span> دفتر مصاريفي</div>
+ <div class="sub" id="monthLabel">ميزانيتك الشهرية في مكان واحد</div>
+ <div class="balance-label">الرصيد المتبقي</div>
+ <div class="balance" id="remaining">9,370 دج</div>
+ <div class="bar"><i id="progress"></i></div>
+ <div class="bartext"><span id="spentPct">المصروف 0%</span><span id="leftPct">المتبقي 100%</span></div>
+</section>
+
+<section class="grid">
+ <div class="card stat"><small>الميزانية الأصلية</small><strong id="budgetStat">21,780 دج</strong></div>
+ <div class="card stat"><small>إجمالي المصروفات</small><strong class="red" id="spentStat">12,410 دج</strong></div>
+ <div class="card stat"><small>المبالغ المحجوزة</small><strong id="reservedStat">3,400 دج</strong></div>
+ <div class="card stat"><small>المتاح بعد الحجز</small><strong class="green" id="freeStat">5,970 دج</strong></div>
+</section>
+
+<section class="panel">
+ <h2>إعداد الميزانية</h2>
+ <label for="budget">الميزانية الشهرية (دج)</label><input id="budget" type="number" min="0" step="1" value="21780">
+ <label for="reserved">التزامات محجوزة (دج) — الإنترنت والسفر مثلاً</label><input id="reserved" type="number" min="0" step="1" value="3400">
+ <label for="month">الشهر</label><input id="month" type="month">
+ <button class="primary" id="saveSettings">حفظ الإعدادات</button>
+</section>
+
+<section class="panel">
+ <h2>إضافة مصروف</h2>
+ <label for="expenseName">اسم المصروف</label><input id="expenseName" placeholder="مثلاً: فطور، نقل، قهوة">
+ <label for="expenseAmount">المبلغ (دج)</label><input id="expenseAmount" type="number" min="1" step="1" placeholder="أدخل المبلغ">
+ <label for="category">الفئة</label>
+ <select id="category">
+  <option>أكل وشرب</option><option>نقل</option><option>ملابس</option><option>لوازم شخصية</option><option>إلكترونيات</option><option>ترفيه</option><option>فواتير</option><option>متفرقات</option>
+ </select>
+ <label for="expenseDate">التاريخ</label><input id="expenseDate" type="date">
+ <button class="primary" id="addExpense">＋ تسجيل المصروف وخصمه</button>
+ <div class="hint">سيُخصم المبلغ مباشرة من الرصيد، ويُحفظ تلقائياً على هذا الجهاز والمتصفح.</div>
+</section>
+
+<section class="panel">
+ <div class="row"><h2>دفتر العمليات</h2><strong id="count">0 عملية</strong></div>
+ <label for="filter">تصفية حسب الفئة</label>
+ <select id="filter"><option value="الكل">كل الفئات</option><option>أكل وشرب</option><option>نقل</option><option>ملابس</option><option>لوازم شخصية</option><option>إلكترونيات</option><option>ترفيه</option><option>فواتير</option><option>متفرقات</option></select>
+ <div id="expenseList"></div>
+</section>
+
+<section class="panel">
+ <h2>النسخ الاحتياطي</h2>
+ <div class="tools">
+  <button class="secondary" id="export">تصدير نسخة احتياطية</button>
+  <button class="secondary" id="importBtn">استيراد نسخة</button>
+  <input id="importFile" type="file" accept="application/json" hidden>
+ </div>
+ <div class="notice">نصيحة: صدّر نسخة احتياطية بين فترة وأخرى، خصوصاً قبل تغيير الهاتف أو المتصفح. البيانات محفوظة محلياً ولا تُرسل إلى خادم.</div>
+ <button class="danger" id="clearAll">حذف جميع المصروفات</button>
+</section>
+<div class="footer">دفتر مصاريفي — يعمل دون حساب أو تسجيل دخول</div>
+</main>
+<script>
+const KEY='daftar-masarifi-v1';
+const initialExpenses=[
+ ['عشاء + شاي',270,'أكل وشرب','2026-12-08'],['مصروف آخر',10,'متفرقات','2026-12-08'],
+ ['عشاء',230,'أكل وشرب','2026-12-08'],['أتاي',120,'أكل وشرب','2026-12-08'],
+ ['فطور',150,'أكل وشرب','2026-12-08'],['شارجور',1500,'إلكترونيات','2026-12-08'],
+ ['تريكو',3650,'ملابس','2026-12-08'],['تيكي كار',1600,'نقل','2026-12-08'],
+ ['تبناج',95,'متفرقات','2026-12-08'],['معطف',3000,'ملابس','2026-12-08'],
+ ['فيستا رياضية',1500,'ملابس','2026-12-08'],['تقاشر',200,'ملابس','2026-12-08'],
+ ['ترونسبور',85,'نقل','2026-12-08']
+].map((x,i)=>({id:'old-'+i,name:x[0],amount:x[1],category:x[2],date:x[3]}));
+const today=new Date(); const iso=today.toISOString().slice(0,10);
+let state;
+function load(){
+ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.expenses))return s}catch(e){}
+ return {budget:21780,reserved:3400,month:'2026-12',expenses:initialExpenses};
+}
+state=load();
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('fr-FR')+' دج';
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function render(){
+ const spent=state.expenses.reduce((a,e)=>a+Number(e.amount),0);
+ const rem=Number(state.budget)-spent, free=rem-Number(state.reserved);
+ const pct=state.budget>0?Math.min(100,spent/state.budget*100):0;
+ $('remaining').textContent=fmt(rem);$('budgetStat').textContent=fmt(state.budget);
+ $('spentStat').textContent=fmt(spent);$('reservedStat').textContent=fmt(state.reserved);
+ $('freeStat').textContent=fmt(free);$('progress').style.width=pct+'%';
+ $('spentPct').textContent='المصروف '+pct.toFixed(1)+'%';$('leftPct').textContent='المتبقي '+(100-pct).toFixed(1)+'%';
+ $('monthLabel').textContent=state.month||'ميزانيتك الشهرية';
+ $('count').textContent=state.expenses.length+' عملية';
+ $('budget').value=state.budget;$('reserved').value=state.reserved;$('month').value=state.month;
+ const filter=$('filter').value;
+ const list=state.expenses.filter(e=>filter==='الكل'||e.category===filter).slice().reverse();
+ $('expenseList').innerHTML=list.length?list.map(e=>`<div class="expense"><div style="min-width:0"><b>${esc(e.name)}</b><small>${esc(e.category)} · ${esc(e.date||'')}</small></div><div class="row"><span class="amount">−${fmt(e.amount)}</span><button class="danger" data-del="${esc(e.id)}" aria-label="حذف">حذف</button></div></div>`).join(''):'<div class="empty">لا توجد عمليات مسجلة هنا.</div>';
+ document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(confirm('هل تريد حذف هذا المصروف؟')){state.expenses=state.expenses.filter(e=>e.id!==b.dataset.del);save()}}));
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('expenseDate').value=iso;
+$('saveSettings').onclick=()=>{const b=Number($('budget').value),r=Number($('reserved').value);if(!Number.isFinite(b)||b<0||!Number.isFinite(r)||r<0){alert('تحقق من المبالغ');return}state.budget=b;state.reserved=r;state.month=$('month').value;save()};
+$('addExpense').onclick=()=>{const n=$('expenseName').value.trim(),a=Number($('expenseAmount').value);if(!n||!Number.isFinite(a)||a<=0){alert('أدخل اسم المصروف ومبلغاً صحيحاً');return}state.expenses.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:n,amount:a,category:$('category').value,date:$('expenseDate').value||iso});$('expenseName').value='';$('expenseAmount').value='';save()};
+$('filter').onchange=render;
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='daftar-masarifi-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const s=JSON.parse(await f.text());if(!Array.isArray(s.expenses)||typeof s.budget!=='number')throw Error();state=s;save();alert('تم استيراد النسخة بنجاح')}catch(e){alert('ملف النسخة غير صالح')}ev.target.value=''};
+$('clearAll').onclick=()=>{if(confirm('سيتم حذف جميع المصروفات. هل أنت متأكد؟')){state.expenses=[];save()}};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
